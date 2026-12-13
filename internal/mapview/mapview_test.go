@@ -77,7 +77,7 @@ func TestViewShowsSpotsCatAndNotice(t *testing.T) {
 	v := m.View()
 	for _, want := range []string{
 		"Guide is napping: using the plain route (ANTHROPIC_API_KEY is not set)",
-		":: Python",   // known skill: cozy spot with paw prints
+		":: Python",    // known skill: cozy spot with paw prints
 		"? Kubernetes", // missing skill: faint "?" spot
 		"\\ | /",       // the sunny window
 		"( -.- )",      // sleepy face while the guide naps
