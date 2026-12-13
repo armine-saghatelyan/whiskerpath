@@ -10,6 +10,7 @@ import (
 	"os/signal"
 
 	"whiskerpath/internal/app"
+	"whiskerpath/internal/mapview"
 )
 
 func main() {
@@ -17,6 +18,7 @@ func main() {
 	defer stop()
 
 	a := app.New()
+	a.RunMap = mapview.Run
 	if err := a.Run(ctx, os.Args[1:]); err != nil {
 		fmt.Fprintf(os.Stderr, "whiskerpath: %v\n", err)
 		if errors.Is(err, app.ErrUsage) {

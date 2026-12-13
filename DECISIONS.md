@@ -110,3 +110,15 @@ and every commit that carries it out ends with a `Decision: Dn` trailer.
 - **Agent's role:** the agent proposed the rule and the boundary tests; I accepted elapsed time.
 - **Commits:** filled in below as work lands
 - **Looking back:** a "local midnight" rule might feel friendlier; easy to swap behind `MoodAt`.
+
+### D9. Draw the map on a character canvas and walk the cat along the trail's cells
+
+- **When:** day 1
+- **Area:** interface
+- **Context:** the map needs spots, a drawn trail, a sunny window, a multi-line cat that walks between steps, fading paw prints, "!" flags, and a plain ASCII mode.
+- **Options considered:** compose rows with Lip Gloss layout helpers; a 2-D grid of runes with a style per cell, cropped to the terminal.
+- **Choice:** a canvas of single-width runes. The trail is a list of cells, one step apart (down to a lane, across, then to the next spot), and the cat's position is an index into it. Walking moves the index each tick, so the animation follows the drawn trail exactly. Plain mode (`--plain`, `NO_COLOR`, `TERM=dumb`, or an ASCII colour profile) swaps glyphs for ASCII and drops styles. `!` flags show once per re-plan for 4 s.
+- **Why:** exact control over overlap and z-order (trail, then window, then labels, then cat), and testable without a terminal by inspecting the canvas. Trade-off: only single-width characters, so no emoji.
+- **Agent's role:** the agent built the canvas and rendered previews in tests; after seeing overlapping trails in a preview, it moved consecutive segments onto separate lanes.
+- **Commits:** filled in below as work lands
+- **Looking back:** the trail can still cross labels on wide graphs; routing around spots would be the next step.
