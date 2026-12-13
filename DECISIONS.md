@@ -98,3 +98,15 @@ and every commit that carries it out ends with a `Decision: Dn` trailer.
 - **Agent's role:** the agent wrote the client and the httptest table (success, timeout, 500, malformed, prerequisite-violating, unknown/duplicate, refusal); I set the 10 s budget and the fallback wording.
 - **Commits:** filled in below as work lands
 - **Looking back:** same; I'd add one retry on 429/529 if the timeout budget allows.
+
+### D8. The cat sleeps at exactly 72 hours, based on the latest completion of any step
+
+- **When:** day 1
+- **Area:** interface
+- **Context:** "3 or more days" since the last completion can be read as calendar days or elapsed time, and before the first step there is no date at all.
+- **Options considered:** calendar days in local time; elapsed time; the last completion on the current path only.
+- **Choice:** elapsed time, `now - last >= 72h`, over every recorded completion (even of dropped steps). No completion means the cat is awake at the start. A future date counts as now. Paw prints fade under the same rule.
+- **Why:** no timezone edge cases and easy to test at the boundary; a re-plan shouldn't wake or tire the cat. Sprites are plain ASCII so they render anywhere.
+- **Agent's role:** the agent proposed the rule and the boundary tests; I accepted elapsed time.
+- **Commits:** filled in below as work lands
+- **Looking back:** a "local midnight" rule might feel friendlier; easy to swap behind `MoodAt`.
