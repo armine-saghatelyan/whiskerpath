@@ -1,0 +1,14 @@
+# Locally downloaded Go toolchain, module cache and build cache.
+/.toolchain/
+
+# Build output.
+/whiskerpath
+/bin/
+
+# Runtime state written by the app. The sample profile is committed.
+/data/progress.json
+/data/guide.json
+
+# Secrets never belong in the repo.
+.env
+.env.*
