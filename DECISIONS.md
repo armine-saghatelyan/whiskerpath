@@ -50,3 +50,15 @@ and every commit that carries it out ends with a `Decision: Dn` trailer.
 - **Agent's role:** the agent proposed using STACK_TIERS.md for estimates, since nothing else gives distance; I kept the base numbers simple.
 - **Commits:** filled in below as work lands
 - **Looking back:** I'd let the profile's level and years shrink the estimate for nearby skills.
+
+### D4. Read target skills out of the goal text, with persisted add/remove
+
+- **When:** day 1
+- **Area:** data
+- **Context:** the goal is free text, but the gap has to start from skills.json.
+- **Options considered:** ask the LLM to map the goal to skills; a separate `--target` flag; match skill names (and a few aliases like "Go", "k8s") in the goal.
+- **Choice:** match skill names in the goal, case-insensitive with word boundaries, longest first. Missing = each target not known, plus its unknown prerequisites. `gap --add/--remove` are stored in profile.json. A removed skill that is still a prerequisite stays on the list with a note.
+- **Why:** offline, deterministic and testable; the LLM stays optional. Keeping a needed prerequisite means the path can always respect the graph. Trade-off: a goal that names no skill gives an empty gap until the user adds some.
+- **Agent's role:** the agent proposed text matching and the "removed but still needed" rule; I asked for the adjustments to persist.
+- **Commits:** filled in below as work lands
+- **Looking back:** same; I'd add fuzzy suggestions for misspelled `--add` names.
