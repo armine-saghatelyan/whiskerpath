@@ -62,3 +62,27 @@ and every commit that carries it out ends with a `Decision: Dn` trailer.
 - **Agent's role:** the agent proposed text matching and the "removed but still needed" rule; I asked for the adjustments to persist.
 - **Commits:** filled in below as work lands
 - **Looking back:** same; I'd add fuzzy suggestions for misspelled `--add` names.
+
+### D5. Step IDs are skill IDs; order chains depth first
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** `progress done STEP_ID` needs stable IDs, and the path order must respect prerequisites while reading as one trail.
+- **Options considered:** IDs as slugs of names, or as position numbers; order breadth first by depth, or depth first along each chain.
+- **Choice:** a step's ID is its skill's numeric ID from skills.json (names are also accepted). Order: walk each missing chain depth first, roots and siblings by name. A step's prerequisite is its nearest missing ancestor.
+- **Why:** skill IDs never collide (slugs do: `C#` and `C++`), and they survive re-plans, unlike positions. Depth first keeps related skills together, which also keeps the cat's trail short. `Reorder` checks any proposed order against the same prerequisites.
+- **Agent's role:** the agent spotted the slug collisions in skills.json and suggested numeric IDs; I agreed.
+- **Commits:** filled in below as work lands
+- **Looking back:** same.
+
+### D6. Re-plan diff via longest common subsequence
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** after a change to the goal, gap or skills (or an accepted guide order), the app must say which steps were kept, dropped, added or reordered.
+- **Options considered:** compare positions index by index; LCS over the shared steps.
+- **Choice:** shared steps in the LCS are "kept", other shared steps are "reordered", and the rest are added or dropped.
+- **Why:** comparing by index marks every step after an insertion as moved; LCS reports the smallest honest set of moves. Trade-off: O(n·m), which is fine for paths of tens of steps.
+- **Agent's role:** the agent chose LCS and wrote the table tests; I checked the "everything at once" case by hand.
+- **Commits:** filled in below as work lands
+- **Looking back:** same.
