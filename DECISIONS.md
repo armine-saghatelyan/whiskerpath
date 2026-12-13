@@ -86,3 +86,15 @@ and every commit that carries it out ends with a `Decision: Dn` trailer.
 - **Agent's role:** the agent chose LCS and wrote the table tests; I checked the "everything at once" case by hand.
 - **Commits:** filled in below as work lands
 - **Looking back:** same.
+
+### D7. Guide: one stdlib HTTP call, strict validation, cached answer, always a fallback
+
+- **When:** day 1
+- **Area:** agent setup
+- **Context:** `guide` asks Claude for a trail name, purr notes and a better order. Model output can't be trusted to respect prerequisites, and the app must work offline.
+- **Options considered:** the official Go SDK; raw `net/http`. Free-text replies parsed loosely; structured JSON (`output_config.format` with a JSON schema) plus our own checks.
+- **Choice:** `net/http` with a 10 s context timeout, model `claude-opus-5-5` at low effort, a JSON schema for the reply, and `fallbacks: "default"` so a declined request is retried server-side. The reply must name every step once, use only known IDs, and pass `plan.Reorder`'s prerequisite check. Any failure (no key, timeout, HTTP error, refusal, bad JSON, invalid order) gives the plain route and a "Guide is napping" notice. A good answer is cached in `data/guide.json` for the same set of steps, so `map` and `path` don't call the network.
+- **Why:** the brief asked for the standard library. Validating in our code means a bad answer can never reach the trail. Trade-off: the API version header and request fields are maintained by hand.
+- **Agent's role:** the agent wrote the client and the httptest table (success, timeout, 500, malformed, prerequisite-violating, unknown/duplicate, refusal); I set the 10 s budget and the fallback wording.
+- **Commits:** filled in below as work lands
+- **Looking back:** same; I'd add one retry on 429/529 if the timeout budget allows.
