@@ -38,3 +38,15 @@ and every commit that carries it out ends with a `Decision: Dn` trailer.
 - **Agent's role:** the agent read skills.json, noticed it was single-parent, and proposed the simpler forest model; I required that positions be deterministic.
 - **Commits:** filled in below as work lands
 - **Looking back:** same. A crossing-minimizing pass would make larger maps tidier.
+
+### D3. Estimate step time from depth and the stack tiers table
+
+- **When:** day 1
+- **Area:** data
+- **Context:** skills.json has no hours, but every step needs an estimate and the path needs a total.
+- **Options considered:** a flat number per skill; a hand-written hours table; derive it from the graph plus STACK_TIERS.md.
+- **Choice:** base 40 h for a root skill and 20 h for a skill that builds on a prerequisite. A language is multiplied by its tier from the developer's home stack (close ×1, medium ×1.5, far ×2, unrated ×1.25). The home stack is the profile language with the most years. STACK_TIERS.md is parsed at runtime.
+- **Why:** it uses only the provided files, stays deterministic, and makes the estimate personal (a Python dev pays more for Go than a Java dev). Trade-off: the base hours are a guess, documented in the README.
+- **Agent's role:** the agent proposed using STACK_TIERS.md for estimates, since nothing else gives distance; I kept the base numbers simple.
+- **Commits:** filled in below as work lands
+- **Looking back:** I'd let the profile's level and years shrink the estimate for nearby skills.
