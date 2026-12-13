@@ -7,6 +7,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 
 	"whiskerpath/internal/app"
 	"whiskerpath/internal/gap"
@@ -152,5 +153,65 @@ func TestMovedSpotsAreFlagged(t *testing.T) {
 	next, _ := m.Update(clearFlagsMsg{})
 	if len(next.(Model).flagged) != 0 {
 		t.Error("flags should clear after the timer")
+	}
+}
+
+func TestViewFitsTheWindow(t *testing.T) {
+	tests := []struct {
+		name          string
+		width, height int
+		details       bool
+	}{
+		{"narrow", 44, 20, false},
+		{"narrow with details", 44, 20, true},
+		{"short with details", 60, 13, true},
+		{"wide", 160, 50, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := New(testWorld(t, nil), false)
+			next, _ := m.Update(tea.WindowSizeMsg{Width: tt.width, Height: tt.height})
+			m = next.(Model)
+			m.showDetails = tt.details
+			lines := strings.Split(m.View(), "\n")
+			if len(lines) != tt.height {
+				t.Fatalf("view has %d lines, want exactly %d", len(lines), tt.height)
+			}
+			for i, l := range lines {
+				if w := ansi.StringWidth(l); w > tt.width {
+					t.Errorf("line %d is %d cells wide, window is %d: %q", i, w, tt.width, ansi.Strip(l))
+				}
+			}
+			notice := ansi.Strip(lines[1])
+			if !strings.HasPrefix(notice, "( -.- ) Guide is napping") {
+				t.Errorf("status line = %q", notice)
+			}
+			if last := ansi.Strip(lines[len(lines)-1]); !strings.HasPrefix(last, "arrows") || !strings.HasSuffix(last, "q quit") {
+				t.Errorf("footer should be the last line, got %q", last)
+			}
+		})
+	}
+}
+
+func TestTooSmallWindow(t *testing.T) {
+	m := New(testWorld(t, nil), true)
+	if m.View() != "" {
+		t.Error("nothing should render before the window size is known")
+	}
+	for _, size := range [][2]int{{30, 20}, {80, 8}, {10, 2}} {
+		next, _ := m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
+		v := next.(Model).View()
+		if !strings.HasPrefix(v, "Please enlarge") && size[0] >= 14 {
+			t.Errorf("%dx%d: view = %q", size[0], size[1], v)
+		}
+		lines := strings.Split(v, "\n")
+		if len(lines) > size[1] {
+			t.Errorf("%dx%d: %d lines", size[0], size[1], len(lines))
+		}
+		for _, l := range lines {
+			if ansi.StringWidth(l) > size[0] {
+				t.Errorf("%dx%d: line too wide: %q", size[0], size[1], l)
+			}
+		}
 	}
 }

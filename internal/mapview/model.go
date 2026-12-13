@@ -7,6 +7,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 
 	"whiskerpath/internal/app"
 	"whiskerpath/internal/cat"
@@ -19,7 +20,9 @@ const (
 	walkPerTick  = 2 // trail cells per walk tick
 	idleTick     = 600 * time.Millisecond
 	movedFlagFor = 4 * time.Second
-	footerLines  = 8
+	// Below this size the map can't be drawn usefully.
+	minWidth  = 40
+	minHeight = 12
 )
 
 type walkMsg struct{}
@@ -63,8 +66,6 @@ func New(w *app.World, plain bool) Model {
 		th:      newTheme(plain),
 		known:   map[int]bool{},
 		flagged: map[string]bool{},
-		width:   100,
-		height:  32,
 	}
 	for _, id := range w.Gap.Known {
 		m.known[id] = true
@@ -351,8 +352,62 @@ func vertical(t []point, i int) bool {
 }
 
 // View renders the visible window of the map plus the header and footer.
+// It always returns exactly m.height lines, none wider than m.width:
+// a wrapped or scrolled line would leave stale frames on screen.
 func (m Model) View() string {
-	var b strings.Builder
+	if m.width <= 0 || m.height <= 0 {
+		return "" // wait for the first WindowSizeMsg
+	}
+	if m.width < minWidth || m.height < minHeight {
+		return m.tooSmall()
+	}
+	header := m.header()
+	footer := strings.Split(m.footer(), "\n")
+	mapH := m.height - len(header) - len(footer) - 1
+	if mapH < 3 && m.showDetails {
+		// Too short for the details panel: show only the help line.
+		footer = footer[len(footer)-1:]
+		mapH = m.height - len(header) - len(footer) - 1
+	}
+	lines := append([]string{}, header...)
+	if mapH > 0 {
+		c := m.draw()
+		ox, oy := m.viewport(mapH)
+		rows := strings.Split(c.render(m.th, ox, oy, m.width, mapH), "\n")
+		for len(rows) < mapH {
+			rows = append(rows, "")
+		}
+		lines = append(lines, rows...)
+	}
+	lines = append(lines, "")
+	lines = append(lines, footer...)
+	if len(lines) > m.height {
+		lines = lines[:m.height]
+	}
+	for i, l := range lines {
+		lines[i] = ansi.Truncate(l, m.width, "")
+	}
+	return strings.Join(lines, "\n")
+}
+
+// tooSmall is shown instead of the map when the window is below the
+// minimum size.
+func (m Model) tooSmall() string {
+	lines := []string{
+		"Please enlarge the window",
+		fmt.Sprintf("(need %dx%d, have %dx%d)", minWidth, minHeight, m.width, m.height),
+		"q quits",
+	}
+	if len(lines) > m.height {
+		lines = lines[:m.height]
+	}
+	for i, l := range lines {
+		lines[i] = truncate(l, m.width)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) header() []string {
 	title := "Whiskerpath"
 	if m.w.Route.TrailName != "" {
 		title += ": " + m.w.Route.TrailName
@@ -363,21 +418,12 @@ func (m Model) View() string {
 			done++
 		}
 	}
-	b.WriteString(m.th.title.Render(title))
-	b.WriteString(m.th.dim.Render(fmt.Sprintf("   %d/%d steps done", done, len(m.w.Route.Plan.Steps))))
-	b.WriteByte('\n')
+	top := m.th.title.Render(title) + m.th.dim.Render(fmt.Sprintf("   %d/%d steps done", done, len(m.w.Route.Plan.Steps)))
+	notice := ""
 	if n := m.w.Route.Notice(); n != "" {
-		b.WriteString(m.th.notice.Render("( -.- ) " + n))
+		notice = m.th.notice.Render(truncate("( -.- ) "+n, m.width))
 	}
-	b.WriteByte('\n')
-
-	c := m.draw()
-	mapH := max(m.height-footerLines-2, 5)
-	ox, oy := m.viewport(mapH)
-	b.WriteString(c.render(m.th, ox, oy, m.width, mapH))
-	b.WriteString("\n\n")
-	b.WriteString(m.footer())
-	return b.String()
+	return []string{top, notice}
 }
 
 // viewport keeps the cat (while walking) or the selection in view.
@@ -403,7 +449,11 @@ func (m Model) footer() string {
 	if m.th.plain {
 		sep = " | "
 	}
-	b.WriteString(m.th.dim.Render(strings.Join([]string{"arrows select", "enter details", "d mark done", "q quit"}, sep)))
+	help := strings.Join([]string{"arrows select", "enter details", "d mark done", "q quit"}, sep)
+	if len([]rune(help)) > m.width {
+		help = strings.Join([]string{"arrows", "enter info", "d done", "q quit"}, sep)
+	}
+	b.WriteString(m.th.dim.Render(help))
 	return b.String()
 }
 
@@ -455,6 +505,9 @@ func truncate(s string, n int) string {
 	r := []rune(s)
 	if len(r) <= n {
 		return s
+	}
+	if n <= 0 {
+		return ""
 	}
 	return string(r[:n-1]) + "~"
 }
