@@ -197,9 +197,6 @@ func (a *App) printRoute(w *World, withNotes bool) {
 	if r.TrailName != "" {
 		fmt.Fprintf(a.Out, "Trail: %s\n", r.TrailName)
 	}
-	if n := r.Notice(); n != "" && withNotes {
-		fmt.Fprintf(a.Out, "%s\n", n)
-	}
 	if len(r.Plan.Steps) == 0 {
 		fmt.Fprintln(a.Out, "The path is empty: nothing is missing for this goal.")
 		return
