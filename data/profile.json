@@ -1,0 +1,32 @@
+{
+  "name": "Juniper Byte",
+  "goal": "Backend developer shipping Golang services on Kubernetes with PostgreSQL and Redis",
+  "skills": [
+    {
+      "name": "JavaScript",
+      "level": "advanced",
+      "years": 5
+    },
+    {
+      "name": "Node.js",
+      "level": "advanced",
+      "years": 4
+    },
+    {
+      "name": "SQL",
+      "level": "intermediate",
+      "years": 3
+    },
+    {
+      "name": "Git",
+      "level": "advanced",
+      "years": 5
+    },
+    {
+      "name": "Docker",
+      "level": "beginner",
+      "years": 1
+    }
+  ],
+  "gap_adjustments": {}
+}
